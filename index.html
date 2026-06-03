@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ocean Course — Gameplan</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #e8dcc8;
+    --dune: #c4a97a;
+    --ocean: #1a3a5c;
+    --ocean-mid: #2e5f8a;
+    --ocean-light: #4a87b5;
+    --ocean-pale: #d4e6f4;
+    --marsh: #3d5a3e;
+    --grass: #5a7a3a;
+    --white: #faf8f4;
+    --ink: #1a1a18;
+    --muted: #6b6558;
+    --danger-red: #8b2020;
+    --birdie-green: #2d5a2e;
+    --warn-amber: #7a5010;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--white);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .hero {
+    background: var(--ocean);
+    color: white;
+    padding: 3rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 60px;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(255,255,255,0.04) 0px,
+      rgba(255,255,255,0.04) 1px,
+      transparent 1px,
+      transparent 60px
+    );
+  }
+  .hero-label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ocean-light);
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+  .hero-sub {
+    color: rgba(255,255,255,0.6);
+    font-size: 14px;
+    font-weight: 300;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+  }
+  .meta-chip {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 4px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 300;
+  }
+  .meta-chip strong { font-weight: 500; }
+
+  /* WEATHER BAR */
+  .weather-bar {
+    background: var(--ocean-mid);
+    color: white;
+    padding: 1rem 2rem;
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .weather-bar .label { color: rgba(255,255,255,0.5); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; }
+  .weather-bar .val { font-weight: 500; font-size: 15px; margin-top: 1px; }
+  .weather-item { border-right: 1px solid rgba(255,255,255,0.15); padding-right: 2rem; }
+  .weather-item:last-child { border-right: none; }
+  .wind-note {
+    margin-left: auto;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 4px;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.8);
+    max-width: 320px;
+    font-weight: 300;
+  }
+  .wind-note strong { font-weight: 500; color: white; }
+
+  /* MASTER KEYS */
+  .master-keys {
+    background: #f0ebe0;
+    border-bottom: 1px solid #d9d0be;
+    padding: 1.5rem 2rem;
+  }
+  .master-keys h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .keys-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+  }
+  .key-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .key-arrow {
+    color: var(--ocean-mid);
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* FILTERS */
+  .filters {
+    padding: 1rem 2rem;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #e8e0d0;
+    background: var(--white);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .filter-btn {
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 1px solid #d0c8b8;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover { border-color: var(--ocean-mid); color: var(--ocean-mid); }
+  .filter-btn.active { background: var(--ocean); color: white; border-color: var(--ocean); }
+  .filter-btn.active-danger { background: var(--danger-red); color: white; border-color: var(--danger-red); }
+  .filter-btn.active-birdie { background: var(--birdie-green); color: white; border-color: var(--birdie-green); }
+
+  /* SCORECARD STRIP */
+  .scorecard-strip {
+    padding: 1rem 2rem 0.5rem;
+    overflow-x: auto;
+  }
+  .sc-table {
+    display: flex;
+    gap: 4px;
+    min-width: max-content;
+  }
+  .sc-hole {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 40px;
+  }
+  .sc-hole .sc-num {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .sc-hole .sc-par {
+    width: 36px; height: 36px;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 2px solid transparent;
+  }
+  .sc-hole .sc-par.par3 { background: #daeaf7; color: var(--ocean); }
+  .sc-hole .sc-par.par4 { background: #e0edd5; color: var(--marsh); }
+  .sc-hole .sc-par.par5 { background: #f5e8d0; color: var(--warn-amber); }
+  .sc-hole .sc-par:hover, .sc-hole .sc-par.active-hole { border-color: var(--ocean); transform: scale(1.1); box-shadow: 0 2px 8px rgba(26,58,92,0.25); }
+  .sc-hole .sc-hcp { font-size: 9px; color: #aaa; }
+
+  /* HOLES */
+  .holes-container {
+    padding: 1rem 2rem 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hole-card {
+    border: 1px solid #e0d8c8;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+    background: white;
+  }
+  .hole-card:hover { border-color: var(--ocean-light); }
+  .hole-card.open { border-color: var(--ocean); }
+  .hole-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .hole-badge {
+    width: 42px; height: 42px;
+    border-radius: 6px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-family: 'Playfair Display', serif;
+  }
+  .hole-badge .hnum { font-size: 17px; font-weight: 600; line-height: 1; }
+  .hole-badge .hpar { font-size: 10px; font-weight: 400; opacity: 0.75; }
+  .badge-par3 { background: #daeaf7; color: var(--ocean); }
+  .badge-par4 { background: #e0edd5; color: var(--marsh); }
+  .badge-par5 { background: #f5e8d0; color: var(--warn-amber); }
+
+  .hole-title-block { flex: 1; }
+  .hole-title { font-size: 14px; font-weight: 500; color: var(--ink); }
+  .hole-subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .hole-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+  .tag {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .tag-danger { background: #fbe8e8; color: var(--danger-red); }
+  .tag-birdie { background: #e2f0e2; color: var(--birdie-green); }
+  .tag-warn   { background: #f5ead8; color: var(--warn-amber); }
+  .tag-info   { background: var(--ocean-pale); color: var(--ocean); }
+
+  .diff-col { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .diff-bar { width: 60px; height: 4px; background: #e8e0d0; border-radius: 2px; overflow: hidden; }
+  .diff-fill { height: 100%; border-radius: 2px; }
+  .chevron { color: var(--muted); font-size: 16px; transition: transform 0.2s; }
+  .hole-card.open .chevron { transform: rotate(180deg); }
+
+  .hole-detail {
+    display: none;
+    padding: 0 16px 16px;
+    border-top: 1px solid #f0e8d8;
+    margin-top: 0;
+  }
+  .hole-card.open .hole-detail { display: block; }
+  .detail-strategy {
+    padding-top: 14px;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: #3a3630;
+    margin-bottom: 14px;
+  }
+  .tip-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 8px;
+  }
+  .tip-box {
+    background: #f7f3ec;
+    border-radius: 6px;
+    padding: 10px 12px;
+    border-left: 3px solid transparent;
+  }
+  .tip-box.tee { border-left-color: var(--ocean-mid); }
+  .tip-box.approach { border-left-color: var(--grass); }
+  .tip-box.watchout { border-left-color: var(--danger-red); }
+  .tip-label { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 4px; }
+  .tip-text { font-size: 12.5px; line-height: 1.5; color: var(--ink); }
+
+  .no-holes { padding: 3rem; text-align: center; color: var(--muted); font-size: 14px; }
+
+  /* LEGEND */
+  .legend {
+    padding: 0.75rem 2rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--muted);
+    border-top: 1px solid #e8e0d0;
+    background: #f7f4ef;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">Friday, June 6, 2026 · Kiawah Island, SC</div>
+  <h1>The Ocean Course<br>Gameplan</h1>
+  <div class="hero-sub">Pete & Alice Dye · Par 72 · #4 Public Course in America</div>
+  <div class="hero-meta">
+    <div class="meta-chip">18 Holes</div>
+    <div class="meta-chip">Par 72</div>
+    <div class="meta-chip"><strong>82°F</strong> · Sunny · 10% rain</div>
+    <div class="meta-chip">Check wind morning of</div>
+  </div>
+</div>
+
+<div class="weather-bar">
+  <div class="weather-item">
+    <div class="label">Friday High</div>
+    <div class="val">82°F</div>
+  </div>
+  <div class="weather-item">
+    <div class="label">Rain Chance</div>
+    <div class="val">10%</div>
+  </div>
+  <div class="weather-item">
+    <div class="label">Sky</div>
+    <div class="val">Sunny</div>
+  </div>
+  <div class="wind-note">
+    <strong>Wind is everything here.</strong> Up to 8-club difference hole-to-hole. Check the resort's live cam and Weather Underground for Kiawah Island before your tee time.
+  </div>
+</div>
+
+<div class="master-keys">
+  <h2>Master Keys — Read Before You Tee</h2>
+  <div class="keys-grid">
+    <div class="key-item"><span class="key-arrow">→</span> Easterly wind = harder back nine. Westerly = harder front nine. Adjust targets mid-round.</div>
+    <div class="key-item"><span class="key-arrow">→</span> Waste bunkers are playable like rough. Deep pot bunkers are round-killers.</div>
+    <div class="key-item"><span class="key-arrow">→</span> All greens run away or have severe false fronts. When in doubt, miss short.</div>
+    <div class="key-item"><span class="key-arrow">→</span> Birdie holes: #1, #2 (downwind), #7 (downwind), #10, #16 (downwind). Protect par everywhere else.</div>
+    <div class="key-item"><span class="key-arrow">→</span> The only safe miss on #14 is front-right. Everything else is a severe recovery.</div>
+    <div class="key-item"><span class="key-arrow">→</span> Take a caddie if available — worth every dollar on this course.</div>
+  </div>
+</div>
+
+<!-- Scorecard strip -->
+<div class="scorecard-strip">
+  <div class="sc-table" id="scorecard"></div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="setFilter('all', this)">Full Round</button>
+  <button class="filter-btn" onclick="setFilter('front', this)">Front 9</button>
+  <button class="filter-btn" onclick="setFilter('back', this)">Back 9</button>
+  <button class="filter-btn" onclick="setFilter('danger', this, 'active-danger')">⚠ Danger Holes</button>
+  <button class="filter-btn" onclick="setFilter('birdie', this, 'active-birdie')">★ Birdie Looks</button>
+</div>
+
+<div class="holes-container" id="holes-container"></div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#daeaf7"></div> Par 3</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e0edd5"></div> Par 4</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f5e8d0"></div> Par 5</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#fbe8e8"></div> Danger hole</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e2f0e2"></div> Birdie look</div>
+  <div style="margin-left:auto; font-size:11px;">Difficulty bar: relative scale 1–10</div>
+</div>
+
+<script>
+const holes = [
+  {
+    num:1, par:4, yards:375, hcp:15,
+    name:"Warm Up — Don't Overthink It",
+    tags:[["Birdie Look","birdie"],["Wide Open","info"]],
+    difficulty:3, cat:["birdie"],
+    strategy:"Pete Dye himself says 'just hit it' — this is the most forgiving driving hole on the course, furthest from the ocean. Aim driver or 3-wood at the wide fairway. Favor the left side to get the best angle in. The green is at ground level and shots left of the green tend to bounce back toward the hole. Par or better is very achievable here — settle your nerves and take it.",
+    tee:"Driver or 3-wood. Left-center of the fairway. No hesitation.",
+    approach:"Short iron in. Left side of green feeds back toward pin.",
+    watch:"Natural sand area right. The narrow fairway appearance is deceiving — it's actually wide."
+  },
+  {
+    num:2, par:5, yards:528, hcp:3,
+    name:"Risk/Reward Off the Marsh",
+    tags:[["Marsh Crossings","warn"],["Risk/Reward","info"]],
+    difficulty:6, cat:[],
+    strategy:"Two marsh crossings make this a wind-dependent hole. Decide how much marsh to bite off with your drive. Conservative: hit right, lay up short of the waste area, then 5–9 iron in. Aggressive: clear the waste area, leaving a wedge. The real danger is the third shot — the green is narrow and long. Downwind, this is a birdie hole. Into the wind, three-putt bogey territory.",
+    tee:"Bite off as much marsh as you dare given wind conditions.",
+    approach:"Green is narrow and long. Pin-hunt only with the right wind.",
+    watch:"Wetlands are OB. The 3rd shot to a narrow green is where rounds die here."
+  },
+  {
+    num:3, par:4, yards:367, hcp:9,
+    name:"Elevated Tabletop — Don't Miss Left",
+    tags:[["Marsh Left","danger"],["Tabletop Green","warn"]],
+    difficulty:6, cat:["danger"],
+    strategy:"Island-like tee firing across marsh to a wide fairway. Find the upper plateau on the LEFT side of the fairway. From the right, you face a tough shot up to an elevated tabletop green. On the approach: DON'T miss left — the marsh is there. Miss it short, right, or long — all are recoverable. Chips back into the wind are safer than chipping downwind.",
+    tee:"Upper-left plateau of the fairway is the ideal drive.",
+    approach:"Aim right-center. Never left (marsh). Miss short or right.",
+    watch:"Tabletop green is a very difficult up-and-down from anywhere."
+  },
+  {
+    num:4, par:4, yards:432, hcp:1,
+    name:"Hardest Hole — Just Survive",
+    tags:[["Handicap 1","danger"],["Pure Driving Hole","warn"]],
+    difficulty:9, cat:["danger"],
+    strategy:"The stroke index 1 hole — it's just hard, accept it. Long hitters beware of driving through the fairway downwind. There's more room on the right than it looks, but the best angle into the green is from the LEFT. Expect a mid-to-long iron into the large green. Bailout is front-left of the green. Par is a great score here.",
+    tee:"Controlled drive. Left side preferred. Don't max out into the wind.",
+    approach:"Mid to long iron. Bailout front-left. Don't fly the green.",
+    watch:"Long hitters can drive through the fairway downwind. Pick a club that keeps you in play."
+  },
+  {
+    num:5, par:3, yards:185, hcp:11,
+    name:"Hourglass Green — Pick Your Section",
+    tags:[["Largest Green","info"],["Pin-Position Critical","warn"]],
+    difficulty:5, cat:[],
+    strategy:"The largest green on the course, but the hourglass shape means the section you land matters enormously — up to 3–4 clubs difference by pin location. Wind typically off the left shoulder. Bail-out area is right, giving you a manageable up-and-down. Don't go for a left-side pin aggressively — the sand front-left will catch you.",
+    tee:"3–4 iron from tips. Aim center or right-center of the green.",
+    approach:"Land the correct SECTION, not just the green. Right side is safest.",
+    watch:"Front-left sand punishes aggression on left pins. Right bail-out is your friend."
+  },
+  {
+    num:6, par:4, yards:377, hcp:13,
+    name:"Draw Off the Tee, Finesse the Approach",
+    tags:[["Tight Landing","warn"],["Narrow Deep Green","warn"]],
+    difficulty:6, cat:[],
+    strategy:"Best played right-to-left off the tee, with wind typically off your left shoulder. Aim the center oak tree with a slight draw. Sand and pond left off tee — avoid. The REAL challenge is the approach: the green is narrow and deep with significant undulation. Being on the correct part of the green is critical.",
+    tee:"Draw toward center oak. Wind off left shoulder is the typical play.",
+    approach:"Correct section is everything. Nothing in front — you can run it on.",
+    watch:"Sand and pond left on the tee shot. Deep green undulations cause three-putts."
+  },
+  {
+    num:7, par:5, yards:505, hcp:7,
+    name:"Best Birdie Look on the Front",
+    tags:[["Birdie Look","birdie"],["Wind-Dependent","warn"]],
+    difficulty:5, cat:["birdie"],
+    strategy:"This hole is easy or hard based entirely on wind. Downwind: one of the best birdie chances on the course — go for it. Into the wind: driver puts the right bunker in play, consider 3-wood. The fairway is monumentally wide. Green is open in front with major contour. Water and tree right, waste bunker left and behind.",
+    tee:"Downwind: driver, be aggressive. Into wind: 3-wood to avoid the bunker.",
+    approach:"Green open in front. Run it up if needed. Major dip in the green — read it.",
+    watch:"Waste bunker runs down left side and behind the green. Water right of green."
+  },
+  {
+    num:8, par:3, yards:170, hcp:17,
+    name:"Play Left, Never Be Long",
+    tags:[["Don't Be Long","danger"],["Easiest Par 3","info"]],
+    difficulty:4, cat:[],
+    strategy:"The easiest par 3 on the course, but deceptive. Into the wind = easy. Downwind = nightmare — choke down and land it short, letting it bounce up the short-grass front. The green narrows as it extends back, and the back third sits 3 feet lower than the front — a tricky downhill putt awaits. Always play to the left side.",
+    tee:"Left side. Downwind: take less club, land it short.",
+    approach:"Short is safe. Left side. Never overshoot.",
+    watch:"Water behind the green. Back-right 'Sunday placement' needs up to 2 extra clubs."
+  },
+  {
+    num:9, par:4, yards:415, hcp:5,
+    name:"Drive Left, Approach Right-to-Left",
+    tags:[["Right Side Falls Off","danger"],["Hard Closing Hole","warn"]],
+    difficulty:7, cat:["danger"],
+    strategy:"The fairway slopes right and drops off sharply on the right side — favor the left, flirting with the bunkers. The green is slightly offset — the second shot needs to be drawing right-to-left or you'll struggle to carry it. Downwind: driver, 7-iron. Into wind: driver, long iron. Miss the green short — up-and-downs from left, right, and behind are brutal.",
+    tee:"Left side of fairway. Right drops off steeply.",
+    approach:"Ball should be drawing right-to-left. Miss short if you miss.",
+    watch:"Right fairway falls off steeply. Grassy swales and deep sand surround the green."
+  },
+  {
+    num:10, par:4, yards:378, hcp:18,
+    name:"Best Tee View — Take the Birdie",
+    tags:[["Birdie Look","birdie"],["Handicap 18","info"]],
+    difficulty:3, cat:["birdie"],
+    strategy:"Elevated tee atop a dune with a panoramic view of the back nine. Drive down left-center to the crest, setting up the shot into the ground-level green. Risk/reward drive over the waste bunker: clear it and you have a short wedge. Miss it and you face a big wall lay-up. This is the handicap 18 hole — be aggressive and take birdie.",
+    tee:"Left-center of the fairway. Risk/reward over waste bunker.",
+    approach:"Fairway rolls into the ground-level green. Wedge if you hit a good drive.",
+    watch:"Sand front-left and steep-faced sand behind the green."
+  },
+  {
+    num:11, par:5, yards:521, hcp:10,
+    name:"Accurate Lay-Up Is the Whole Game",
+    tags:[["Elevated Green","warn"],["Precise Lay-Up","warn"]],
+    difficulty:6, cat:[],
+    strategy:"The key to #11 is an accurate lay-up — not the tee shot, not the green shot. Off the tee: avoid sand areas right. On the second: lay up on the RIGHT side, taking the left sand completely out of play. A good lay-up leaves a pitch to an elevated green on a dune ridge. Famous as the hole that cost Annika a match in the 1998 Shell Wonderful World of Golf.",
+    tee:"Hit the fairway. Avoid sand right of the fairway.",
+    approach:"Lay up RIGHT SIDE. Narrow second landing zone. Pitch the third.",
+    watch:"The narrow second-shot landing zone punishes inaccuracy. Don't go for it in two unless you're very long."
+  },
+  {
+    num:12, par:4, yards:420, hcp:8,
+    name:"Widest Fairway, Narrowest Approach",
+    tags:[["Widest Fairway","info"],["Severely Downhill Approach","danger"]],
+    difficulty:7, cat:[],
+    strategy:"Widest fairway on the course — use it. But miss right or left and it's disaster. The approach looks narrow but there's more opening than you think. It's severely downhill to the green. A big undulation on the left-center of the green makes it a tough up-and-down. Miss left — there's a rolling collar area there. Finesse on the second shot is everything.",
+    tee:"Driver, use the wide fairway. Stay between the trouble on either side.",
+    approach:"Severely downhill. Aim center or slightly left. Don't fly the flag.",
+    watch:"Miss right or left off tee = disaster. Left-center undulation on green causes three-putts."
+  },
+  {
+    num:13, par:4, yards:371, hcp:12,
+    name:"Canal Right — Pick Your Line",
+    tags:[["Canal Right","danger"],["Risk/Reward Drive","warn"]],
+    difficulty:7, cat:["danger"],
+    strategy:"The toughest hole on the back nine. Canal runs the entire right side — your tee shot decision is how much to carry. More carry = shorter approach. The green has water right and bunkers left: long and narrow. Two fairway pot bunkers in the landing zone. Pin placement can swing club selection by 2 clubs.",
+    tee:"Decide how much canal to carry. Don't be greedy into the wind.",
+    approach:"Long narrow green. Water right, bunkers left. Pin position matters enormously.",
+    watch:"The canal swallows slices. Two fairway pot bunkers in play off the tee."
+  },
+  {
+    num:14, par:3, yards:171, hcp:14,
+    name:"Most Beautiful — Most Treacherous",
+    tags:[["Most Exposed Green","danger"],["Front-Right Only","warn"]],
+    difficulty:8, cat:["danger"],
+    strategy:"The most beautiful hole on the course and one of the most punishing. The green is elevated, tabletop, and the most wind-exposed on the entire course. The ONLY safe miss is front-right. Miss anywhere else — left, long, short-left — and you face a severe uphill chip or a nearly unplayable lie. The course is now headed back east so wind direction shifts from earlier holes — recalibrate.",
+    tee:"2–4 iron. Wind has shifted — recalibrate from front nine.",
+    approach:"Front-right is the ONLY safe miss. Commit fully to that section.",
+    watch:"Miss left/long/short-left = very difficult recovery. Most exposed green on the course."
+  },
+  {
+    num:15, par:4, yards:391, hcp:16,
+    name:"Don't Be Fooled — Stay Focused",
+    tags:[["Deceptively Tricky","warn"],["Green Set in Dunes","info"]],
+    difficulty:5, cat:[],
+    strategy:"This hole gets overlooked and that's when it bites. Big landing area on a short par-4 next to the ocean, but the green is set down into a dune area making wind hard to read. The green is receptive from the right side — a right-to-left ball flight is preferred. Collection area behind the green helps for long shots.",
+    tee:"Hit the fairway. Don't sleepwalk through this hole.",
+    approach:"Right-to-left preferred. Green in dune — wind is difficult to judge.",
+    watch:"Gets underestimated late in the round. Don't blow a manageable hole."
+  },
+  {
+    num:16, par:5, yards:555, hcp:4,
+    name:"Late Birdie — Downwind It's Magic",
+    tags:[["Birdie/Eagle Chance","birdie"],["Deep Sand Left","danger"]],
+    difficulty:6, cat:["birdie"],
+    strategy:"One of the great finishing par-5s in American golf. Downwind: many players can reach in two for birdie or eagle. Play down the RIGHT side for the best panoramic second-shot view. Big opening on the right with a grass swale in front — use it. Into the wind: play as a three-shot hole. The third shot can be a long iron — have precise yardage.",
+    tee:"Right side. Downwind: driver and go for it. Into wind: position for lay-up.",
+    approach:"Right approach with grass swale option. Avoid the deep sand left of the green.",
+    watch:"Extremely deep sand left of the green is a round-killer. Into wind: long iron third shot."
+  },
+  {
+    num:17, par:3, yards:197, hcp:6,
+    name:"Pete Dye's Favorite — All Carry Over Water",
+    tags:[["All Carry Over Water","danger"],["Commit Fully","warn"]],
+    difficulty:9, cat:["danger"],
+    strategy:"Pete Dye's personal favorite on the course. All carry over water — no bail-out from the tee. The green is almost a double-green with front and back sections, and wind completely changes strategy. Small bail-out left of the green, but water comes right to the front. The mantra: any dry shot is a good shot. Don't be a hero late with a great round on the line.",
+    tee:"Commit fully to the shot. All carry over water. Pick your section before you address.",
+    approach:"Front or back section depending on pin. Small bail-out left.",
+    watch:"Wind can mean a 2–4 club difference. An anxious half-swing into the water is the worst result."
+  },
+  {
+    num:18, par:4, yards:421, hcp:2,
+    name:"Left to Right — Savor the Finish",
+    tags:[["Play Left-to-Right","warn"],["Panoramic Ocean Finish","info"]],
+    difficulty:8, cat:["danger"],
+    strategy:"Pete Dye's favorite par-4 on the course. Must be played left to right — the dunes right of the green are the most severe anywhere. Best drives hug the right side of the fairway after the waste area off the tee. On the approach you're looking down at the green with a panoramic ocean backdrop. Into the wind, even good players may need a fairway metal. Soak in the view.",
+    tee:"Left-to-right shape. Hug right side of the fairway past the waste area.",
+    approach:"Downhill to the green. Long iron or fairway metal into the wind.",
+    watch:"Severe dunes right of the green. Don't let the view distract your pre-shot routine."
+  }
+];
+
+let activeFilter = 'all';
+let openHoles = new Set();
+
+function getDiffColor(d) {
+  if (d <= 4) return '#5a7a3a';
+  if (d <= 6) return '#c4830a';
+  return '#8b2020';
+}
+
+function renderScorecard() {
+  const sc = document.getElementById('scorecard');
+  sc.innerHTML = holes.map(h => {
+    const parClass = h.par === 3 ? 'par3' : h.par === 4 ? 'par4' : 'par5';
+    return `<div class="sc-hole">
+      <div class="sc-num">${h.num}</div>
+      <div class="sc-par ${parClass}" onclick="openHole(${h.num})" title="Par ${h.par} · ${h.yards}yd · HCP${h.hcp}">
+        ${h.par}
+      </div>
+      <div class="sc-hcp">hcp${h.hcp}</div>
+    </div>`;
+  }).join('');
+}
+
+function openHole(num) {
+  if (openHoles.has(num)) openHoles.delete(num);
+  else openHoles.add(num);
+  renderHoles();
+  const card = document.getElementById('hole-' + num);
+  if (card) setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+}
+
+function renderHoles() {
+  const container = document.getElementById('holes-container');
+  const filtered = holes.filter(h => {
+    if (activeFilter === 'all') return true;
+    if (activeFilter === 'front') return h.num <= 9;
+    if (activeFilter === 'back') return h.num >= 10;
+    if (activeFilter === 'danger') return h.cat.includes('danger');
+    if (activeFilter === 'birdie') return h.cat.includes('birdie');
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="no-holes">No holes match this filter.</div>';
+    return;
+  }
+
+  container.innerHTML = filtered.map(h => {
+    const isOpen = openHoles.has(h.num);
+    const parClass = h.par === 3 ? 'badge-par3' : h.par === 4 ? 'badge-par4' : 'badge-par5';
+    const diffPct = Math.round((h.difficulty / 10) * 100);
+    const diffColor = getDiffColor(h.difficulty);
+    const tagsHtml = h.tags.map(([t,c]) => `<span class="tag tag-${c}">${t}</span>`).join('');
+    return `<div class="hole-card ${isOpen ? 'open' : ''}" id="hole-${h.num}">
+      <div class="hole-header" onclick="openHole(${h.num})">
+        <div class="hole-badge ${parClass}">
+          <div class="hnum">${h.num}</div>
+          <div class="hpar">Par ${h.par}</div>
+        </div>
+        <div class="hole-title-block">
+          <div class="hole-title">${h.name}</div>
+          <div class="hole-subtitle">${h.yards} yds · HCP ${h.hcp}</div>
+          <div class="hole-tags">${tagsHtml}</div>
+        </div>
+        <div class="diff-col">
+          <div class="diff-bar">
+            <div class="diff-fill" style="width:${diffPct}%;background:${diffColor};"></div>
+          </div>
+          <svg class="chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="4,6 8,10 12,6"/>
+          </svg>
+        </div>
+      </div>
+      <div class="hole-detail">
+        <div class="detail-strategy">${h.strategy}</div>
+        <div class="tip-row">
+          <div class="tip-box tee">
+            <div class="tip-label">Tee Shot</div>
+            <div class="tip-text">${h.tee}</div>
+          </div>
+          <div class="tip-box approach">
+            <div class="tip-label">Approach</div>
+            <div class="tip-text">${h.approach}</div>
+          </div>
+          <div class="tip-box watchout">
+            <div class="tip-label">Watch Out</div>
+            <div class="tip-text">${h.watch}</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setFilter(filter, btn, activeClass) {
+  activeFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.classList.remove('active', 'active-danger', 'active-birdie');
+  });
+  btn.classList.add(activeClass || 'active');
+  renderHoles();
+}
+
+renderScorecard();
+renderHoles();
+</script>
+</body>
+</html>
